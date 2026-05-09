@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design System Portal</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;background:#F8F9FA}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#C4C7CC;border-radius:3px}
+button{cursor:pointer;font-family:inherit}
+input{font-family:inherit}
+code,pre,.mono{font-family:'SF Mono',Monaco,Consolas,monospace}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+// ─── PRIMITIVE PALETTE ───────────────────────────────────────────────────────
+const P = {
+  blue:{50:'#DBEAFE',100:'#DDE1FF',200:'#B2BFFF',300:'#7B97FF',400:'#4F6EF7',600:'#1A43BF',700:'#1E3A8A',800:'#002C98',900:'#001453',950:'#000833'},
+  amber:{300:'#FFBF00',400:'#C89300',600:'#A07500',700:'#795900',800:'#6D5000',900:'#3D2E00'},
+  red:{50:'#FFF0EE',100:'#FFDAD6',200:'#FFADAB',600:'#A40021',700:'#92001C',800:'#790016',900:'#410007',950:'#2D0009'},
+  neutral:{0:'#FFFFFF',50:'#F8F9FA',100:'#F3F4F5',150:'#E7E8E9',200:'#E1E3E4',300:'#C4C7CC',400:'#9AA3AF',600:'#64748B',800:'#444654',950:'#191C1D'},
+};
+
+// ─── LIGHT MODE SEMANTIC TOKENS ───────────────────────────────────────────────
+const LIGHT = {
+  // background
+  'color.background.page.default':        {hex:'#F8F9FA',alias:'neutral/50',alpha:1,desc:'Main app background'},
+  'color.background.page.elevated':       {hex:'#FFFFFF',alias:'neutral/0',alpha:1,desc:'Elevated surface — dropdowns, popovers'},
+  'color.background.page.overlay':        {hex:'#191C1D',alias:'—',alpha:0.4,desc:'Modal/drawer backdrop'},
+  // surface card
+  'color.surface.card.default':           {hex:'#FFFFFF',alias:'neutral/0',alpha:1,desc:'Standard card background'},
+  'color.surface.card.inactive':          {hex:'#E1E3E4',alias:'neutral/200',alpha:1,desc:'Disabled or inactive card'},
+  'color.surface.card.utility':           {hex:'#E7E8E9',alias:'neutral/150',alpha:1,desc:'Utility/tool surface'},
+  'color.surface.card.subtle':            {hex:'#F3F4F5',alias:'neutral/100',alpha:1,desc:'Low-emphasis background'},
+  'color.surface.card.emergency':         {hex:'#A40021',alias:'red/600',alpha:1,desc:'Critical status card'},
+  'color.surface.card.active.primary':    {hex:'#FFBF00',alias:'amber/300',alpha:1,desc:'Active amber-accent card'},
+  'color.surface.card.active.secondary':  {hex:'#1A43BF',alias:'blue/600',alpha:1,desc:'Active blue-accent card'},
+  'color.surface.status.badge':           {hex:'#DDE1FF',alias:'blue/100',alpha:1,desc:'Default status badge background'},
+  'color.surface.status.badge.help':      {hex:'#FFDAD6',alias:'red/100',alpha:1,desc:'Help/alert badge background'},
+  // primary (blue)
+  'color.primary.fill.default':           {hex:'#002C98',alias:'blue/800',alpha:1,desc:'Primary action background'},
+  'color.primary.fill.hover':             {hex:'#1E3A8A',alias:'blue/700',alpha:1,desc:'Primary hover state'},
+  'color.primary.fill.pressed':           {hex:'#001453',alias:'blue/900',alpha:1,desc:'Primary pressed state'},
+  'color.primary.fill.disabled':          {hex:'#B2BFFF',alias:'blue/200',alpha:1,desc:'Primary disabled state'},
+  'color.primary.fill.subtle':            {hex:'#DBEAFE',alias:'blue/50',alpha:1,desc:'Subtle primary tint'},
+  'color.primary.on':                     {hex:'#FFFFFF',alias:'neutral/0',alpha:1,desc:'Text/icon on primary fill'},
+  'color.primary.on.subtle':              {hex:'#002C98',alias:'blue/800',alpha:1,desc:'Text on subtle primary background'},
+  // secondary (amber)
+  'color.secondary.fill.default':         {hex:'#FFBF00',alias:'amber/300',alpha:1,desc:'Secondary action background'},
+  'color.secondary.fill.hover':           {hex:'#C89300',alias:'amber/400',alpha:1,desc:'Secondary hover state'},
+  'color.secondary.fill.pressed':         {hex:'#795900',alias:'amber/700',alpha:1,desc:'Secondary pressed state'},
+  'color.secondary.fill.disabled':        {hex:'#FFFFFF',alias:'neutral/0',alpha:1,desc:'Secondary disabled state'},
+  'color.secondary.on':                   {hex:'#6D5000',alias:'amber/800',alpha:1,desc:'Text/icon on secondary fill'},
+  // emergency (red)
+  'color.emergency.fill.default':         {hex:'#A40021',alias:'red/600',alpha:1,desc:'Emergency/destructive action'},
+  'color.emergency.fill.hover':           {hex:'#92001C',alias:'red/700',alpha:1,desc:'Emergency hover state'},
+  'color.emergency.fill.pressed':         {hex:'#790016',alias:'red/800',alpha:1,desc:'Emergency pressed state'},
+  'color.emergency.fill.disabled':        {hex:'#FFADAB',alias:'red/200',alpha:1,desc:'Emergency disabled state'},
+  'color.emergency.fill.subtle':          {hex:'#FFDAD6',alias:'red/100',alpha:1,desc:'Subtle emergency tint'},
+  'color.emergency.on':                   {hex:'#FFFFFF',alias:'neutral/0',alpha:1,desc:'Text/icon on emergency fill'},
+  'color.emergency.on.subtle':            {hex:'#410007',alias:'red/900',alpha:1,desc:'Text on subtle emergency bg'},
+  // content
+  'color.content.primary':                {hex:'#191C1D',alias:'neutral/950',alpha:1,desc:'Primary body text'},
+  'color.content.secondary':              {hex:'#444654',alias:'neutral/800',alpha:1,desc:'Secondary / muted text'},
+  'color.content.tertiary':               {hex:'#64748B',alias:'neutral/600',alpha:1,desc:'Tertiary / hint text'},
+  'color.content.disabled':               {hex:'#9AA3AF',alias:'neutral/400',alpha:1,desc:'Disabled element text'},
+  'color.content.inverse':                {hex:'#FFFFFF',alias:'neutral/0',alpha:1,desc:'Text on dark backgrounds'},
+  'color.content.placeholder':            {hex:'#9AA3AF',alias:'neutral/400',alpha:1,desc:'Input placeholder text'},
+  'color.content.link':                   {hex:'#002C98',alias:'blue/800',alpha:1,desc:'Hyperlink text color'},
+  'color.content.brand':                  {hex:'#001453',alias:'blue/900',alpha:1,desc:'Brand-colored content'},
+  'color.content.brand.strong':           {hex:'#002C98',alias:'blue/800',alpha:1,desc:'Strong brand content'},
+  // border
+  'color.border.default':                 {hex:'#E1E3E4',alias:'neutral/200',alpha:1,desc:'Default element border'},
+  'color.border.strong':                  {hex:'#C4C7CC',alias:'neutral/300',alpha:1,desc:'Emphasized border'},
+  'color.border.brand':                   {hex:'#002C98',alias:'blue/800',alpha:0.1,desc:'Subtle brand border'},
+  'color.border.focus':                   {hex:'#002C98',alias:'blue/800',alpha:1,desc:'Keyboard focus ring'},
+  'color.border.error':                   {hex:'#A40021',alias:'red/600',alpha:1,desc:'Error/invalid state border'},
+  // input
+  'color.input.bg.default':               {hex:'#FFFFFF',alias:'neutral/0',alpha:1,desc:'Input field background'},
+  'color.input.bg.disabled':              {hex:'#F3F4F5',alias:'neutral/100',alpha:1,desc:'Disabled input background'},
+  'color.input.border.default':           {hex:'#E1E3E4',alias:'neutral/200',alpha:1,desc:'Input default border'},
+  'color.input.border.focus':             {hex:'#002C98',alias:'blue/800',alpha:1,desc:'Input focused border'},
+  'color.input.border.error':             {hex:'#A40021',alias:'red/600',alpha:1,desc:'Input error border'},
+  'color.input.text.default':             {hex:'#191C1D',alias:'neutral/950',alpha:1,desc:'Input value text'},
+  'color.input.text.placeholder':         {hex:'#64748B',alias:'neutral/600',alpha:1,desc:'Input placeholder'},
+  'color.input.text.disabled':            {hex:'#9AA3AF',alias:'neutral/400',alpha:1,desc:'Disabled input text'},
+  // nav
+  'color.nav.bg.default':                 {hex:'#FFFFFF',alias:'neutral/0',alpha:1,desc:'Navigation bar background'},
+  'color.nav.tab.active.bg':              {hex:'#DBEAFE',alias:'blue/50',alpha:1,desc:'Active tab background'},
+  'color.nav.tab.active.text':            {hex:'#1E3A8A',alias:'blue/700',alpha:1,desc:'Active tab label'},
+  'color.nav.tab.inactive.text':          {hex:'#64748B',alias:'neutral/600',alpha:1,desc:'Inactive tab label'},
+  // states
+  'color.state.success.fill':             {hex:'#1B6B3A',alias:'—',alpha:1,desc:'Success state background'},
+  'color.state.success.on':               {hex:'#FFFFFF',alias:'neutral/0',alpha:1,desc:'Text on success background'},
+  'color.state.success.subtle':           {hex:'#D4EDDA',alias:'—',alpha:1,desc:'Subtle success tint'},
+};
+
+// ─── DARK MODE (derived) ─────────────────────────────────────────────────────
+const DARK = {
+  'color.background.page.default':        {hex:'#191C1D',alias:'neutral/950'},
+  'color.background.page.elevated':       {hex:'#282B2C',alias:'neutral/950↑'},
+  'color.background.page.overlay':        {hex:'#000000',alias:'— (40%)'},
+  'color.surface.card.default':           {hex:'#282B2C',alias:'neutral/900'},
+  'color.surface.card.inactive':          {hex:'#38393D',alias:'neutral/800↑'},
+  'color.surface.card.utility':           {hex:'#303234',alias:'neutral/800'},
+  'color.surface.card.subtle':            {hex:'#232527',alias:'neutral/950↑'},
+  'color.surface.card.emergency':         {hex:'#A40021',alias:'red/600'},
+  'color.surface.card.active.primary':    {hex:'#FFBF00',alias:'amber/300'},
+  'color.surface.card.active.secondary':  {hex:'#4F6EF7',alias:'blue/400'},
+  'color.surface.status.badge':           {hex:'#001453',alias:'blue/900'},
+  'color.surface.status.badge.help':      {hex:'#410007',alias:'red/900'},
+  'color.primary.fill.default':           {hex:'#4F6EF7',alias:'blue/400'},
+  'color.primary.fill.hover':             {hex:'#7B97FF',alias:'blue/300'},
+  'color.primary.fill.pressed':           {hex:'#B2BFFF',alias:'blue/200'},
+  'color.primary.fill.disabled':          {hex:'#1A43BF',alias:'blue/600'},
+  'color.primary.fill.subtle':            {hex:'#001453',alias:'blue/900'},
+  'color.primary.on':                     {hex:'#191C1D',alias:'neutral/950'},
+  'color.primary.on.subtle':              {hex:'#4F6EF7',alias:'blue/400'},
+  'color.secondary.fill.default':         {hex:'#FFBF00',alias:'amber/300'},
+  'color.secondary.fill.hover':           {hex:'#C89300',alias:'amber/400'},
+  'color.secondary.fill.pressed':         {hex:'#A07500',alias:'amber/600'},
+  'color.secondary.fill.disabled':        {hex:'#3D2E00',alias:'amber/900'},
+  'color.secondary.on':                   {hex:'#191C1D',alias:'neutral/950'},
+  'color.emergency.fill.default':         {hex:'#A40021',alias:'red/600'},
+  'color.emergency.fill.hover':           {hex:'#92001C',alias:'red/700'},
+  'color.emergency.fill.pressed':         {hex:'#790016',alias:'red/800'},
+  'color.emergency.fill.disabled':        {hex:'#410007',alias:'red/900'},
+  'color.emergency.fill.subtle':          {hex:'#2D0009',alias:'red/950'},
+  'color.emergency.on':                   {hex:'#FFFFFF',alias:'neutral/0'},
+  'color.emergency.on.subtle':            {hex:'#FFDAD6',alias:'red/100'},
+  'color.content.primary':                {hex:'#F8F9FA',alias:'neutral/50'},
+  'color.content.secondary':              {hex:'#E1E3E4',alias:'neutral/200'},
+  'color.content.tertiary':               {hex:'#9AA3AF',alias:'neutral/400'},
+  'color.content.disabled':               {hex:'#64748B',alias:'neutral/600'},
+  'color.content.inverse':                {hex:'#191C1D',alias:'neutral/950'},
+  'color.content.placeholder':            {hex:'#64748B',alias:'neutral/600'},
+  'color.content.link':                   {hex:'#7B97FF',alias:'blue/300'},
+  'color.content.brand':                  {hex:'#DDE1FF',alias:'blue/100'},
+  'color.content.brand.strong':           {hex:'#B2BFFF',alias:'blue/200'},
+  'color.border.default':                 {hex:'#38393D',alias:'neutral/800↑'},
+  'color.border.strong':                  {hex:'#64748B',alias:'neutral/600'},
+  'color.border.brand':                   {hex:'#4F6EF7',alias:'blue/400 (10%)'},
+  'color.border.focus':                   {hex:'#4F6EF7',alias:'blue/400'},
+  'color.border.error':                   {hex:'#A40021',alias:'red/600'},
+  'color.input.bg.default':               {hex:'#282B2C',alias:'neutral/900'},
+  'color.input.bg.disabled':              {hex:'#191C1D',alias:'neutral/950'},
+  'color.input.border.default':           {hex:'#38393D',alias:'neutral/800↑'},
+  'color.input.border.focus':             {hex:'#4F6EF7',alias:'blue/400'},
+  'color.input.border.error':             {hex:'#A40021',alias:'red/600'},
+  'color.input.text.default':             {hex:'#F8F9FA',alias:'neutral/50'},
+  'color.input.text.placeholder':         {hex:'#9AA3AF',alias:'neutral/400'},
+  'color.input.text.disabled':            {hex:'#64748B',alias:'neutral/600'},
+  'color.nav.bg.default':                 {hex:'#191C1D',alias:'neutral/950'},
+  'color.nav.tab.active.bg':              {hex:'#001453',alias:'blue/900'},
+  'color.nav.tab.active.text':            {hex:'#7B97FF',alias:'blue/300'},
+  'color.nav.tab.inactive.text':          {hex:'#9AA3AF',alias:'neutral/400'},
+  'color.state.success.fill':             {hex:'#1B6B3A',alias:'—'},
+  'color.state.success.on':              {hex:'#FFFFFF',alias:'neutral/0'},
+  'color.state.success.subtle':           {hex:'#0B3520',alias:'— (dark)'},
+};
+
+// ─── TYPOGRAPHY ───────────────────────────────────────────────────────────────
+const TYPO = [
+  {path:'text.display',          size:56,weight:800,lh:56, desc:'Hero display — major screen headers'},
+  {path:'text.heading.1',        size:24,weight:800,lh:32, desc:'Primary section heading'},
+  {path:'text.heading.2',        size:56,weight:800,lh:70, desc:'Large campaign headline'},
+  {path:'text.heading.3',        size:30,weight:400,lh:36, desc:'Tertiary content heading'},
+  {path:'text.heading.4',        size:24,weight:700,lh:32, desc:'Card or panel heading'},
+  {path:'text.heading.5',        size:20,weight:700,lh:28, desc:'Sub-section heading'},
+  {path:'text.body.lead',        size:20,weight:500,lh:28, desc:'Lead paragraph / introductory text'},
+  {path:'text.body.default',     size:18,weight:400,lh:28, desc:'Standard body copy'},
+  {path:'text.body.small',       size:16,weight:400,lh:24, desc:'Secondary body, captions'},
+  {path:'text.label.default',    size:18,weight:700,lh:28, desc:'UI labels, form field labels'},
+  {path:'text.label.small',      size:16,weight:700,lh:24, desc:'Small labels, tags'},
+  {path:'text.label.overline',   size:24,weight:700,lh:32, desc:'Overline above headings'},
+  {path:'text.label.overline.small',size:18,weight:700,lh:28,desc:'Small overline variant'},
+  {path:'text.cta.large',        size:30,weight:800,lh:36, desc:'Large call-to-action button text'},
+  {path:'text.cta.default',      size:24,weight:400,lh:32, desc:'Standard CTA text'},
+  {path:'text.numeric.keypad',   size:40,weight:400,lh:60, desc:'PIN / keypad numerals'},
+  {path:'text.numeric.status',   size:36,weight:700,lh:40, desc:'Status display numbers'},
+  {path:'text.numeric.emergency',size:48,weight:800,lh:60, desc:'Critical numeric display'},
+];
+
+// ─── SPACING ──────────────────────────────────────────────────────────────────
+const SPACING = [
+  {path:'spacing.1',  px:4,  desc:'Micro — icon padding, tight gutters'},
+  {path:'spacing.2',  px:8,  desc:'Small — form element padding'},
+  {path:'spacing.3',  px:12, desc:'Compact — card inner padding'},
+  {path:'spacing.4',  px:16, desc:'Base — standard component padding'},
+  {path:'spacing.5',  px:20, desc:'Medium — section gaps'},
+  {path:'spacing.6',  px:24, desc:'Large — card padding'},
+  {path:'spacing.8',  px:32, desc:'XL — layout section gaps'},
+  {path:'spacing.10', px:40, desc:'2XL — page section gaps'},
+  {path:'spacing.12', px:48, desc:'3XL — hero sections'},
+  {path:'spacing.16', px:64, desc:'4XL — page-level rhythm'},
+];
+
+// ─── RADIUS ───────────────────────────────────────────────────────────────────
+const RADII = [
+  {path:'radius.sm',  px:4,    desc:'Subtle — badges, tags'},
+  {path:'radius.md',  px:8,    desc:'Default — buttons, inputs'},
+  {path:'radius.lg',  px:12,   desc:'Medium — cards, modals'},
+  {path:'radius.xl',  px:16,   desc:'Large — sheets, drawers'},
+  {path:'radius.2xl', px:24,   desc:'Extra large — floating panels'},
+  {path:'radius.full',px:9999, desc:'Pill — chips, toggles'},
+];
+
+// ─── SIDEBAR NAV ──────────────────────────────────────────────────────────────
+const NAV = [
+  {id:'overview',    label:'Overview',    icon:'⬡'},
+  {id:'color',       label:'Color',       icon:'◉', children:[
+    {id:'color-primitives', label:'Primitives'},
+    {id:'color-background', label:'Background'},
+    {id:'color-surface',    label:'Surface'},
+    {id:'color-brand',      label:'Brand & Action'},
+    {id:'color-content',    label:'Content'},
+    {id:'color-border',     label:'Border & Input'},
+    {id:'color-nav',        label:'Navigation'},
+    {id:'color-states',     label:'States'},
+  ]},
+  {id:'typography',  label:'Typography',  icon:'T', children:[
+    {id:'type-display', label:'Display & Heading'},
+    {id:'type-body',    label:'Body & Label'},
+    {id:'type-cta',     label:'CTA & Numeric'},
+  ]},
+  {id:'dimension',   label:'Dimension',   icon:'⊞', children:[
+    {id:'dim-spacing', label:'Spacing Scale'},
+    {id:'dim-radius',  label:'Border Radius'},
+  ]},
+  {id:'components',  label:'Components',  icon:'◫', children:[
+    {id:'comp-buttons', label:'Buttons'},
+    {id:'comp-inputs',  label:'Inputs'},
+    {id:'comp-cards',   label:'Cards'},
+    {id:'comp-toasts',  label:'Toasts'},
+  ]},
+];
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function hexToRgba(hex,a){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function isLight(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return (r*0.299+g*0.587+b*0.114)>145;
+}
+
+// ─── ATOMS ────────────────────────────────────────────────────────────────────
+function Swatch({hex,alpha=1,size=40}){
+  const bg = alpha<1 ? hexToRgba(hex,alpha) : hex;
+  return (
+    <div style={{
+      width:size,height:size,flexShrink:0,borderRadius:6,
+      border:'1px solid rgba(0,0,0,0.08)',
+      background: alpha<1
+        ? `linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),
+           linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%)`
+        : bg,
+      backgroundSize: alpha<1 ? '8px 8px' : undefined,
+      backgroundPosition: alpha<1 ? '0 0,4px 4px' : undefined,
+      backgroundBlendMode: alpha<1 ? 'normal' : undefined,
+    }}>
+      {alpha<1 && <div style={{width:'100%',height:'100%',background:bg,borderRadius:5}}/>}
+    </div>
+  );
+}
+
+function Pill({text}){
+  return (
+    <span style={{
+      fontFamily:'SF Mono,Monaco,Consolas,monospace',fontSize:11,
+      background:'#F3F4F5',color:'#444654',padding:'2px 6px',
+      borderRadius:4,border:'1px solid #E1E3E4',whiteSpace:'nowrap',
+    }}>{text}</span>
+  );
+}
+
+function SectionHeader({title,subtitle}){
+  return (
+    <div style={{marginBottom:28}}>
+      <h2 style={{fontSize:20,fontWeight:700,color:'#191C1D',lineHeight:'28px',marginBottom:subtitle?6:0}}>{title}</h2>
+      {subtitle&&<p style={{fontSize:14,color:'#64748B',lineHeight:'20px'}}>{subtitle}</p>}
+    </div>
+  );
+}
+
+function TableHead({cols}){
+  return (
+    <thead>
+      <tr style={{background:'#F8F9FA',borderBottom:'2px solid #E1E3E4'}}>
+        {cols.map((c,i)=>(
+          <th key={i} style={{
+            padding:'10px 16px',textAlign:'left',
+            fontSize:11,fontWeight:700,color:'#64748B',
+            textTransform:'uppercase',letterSpacing:'0.07em',
+            width:c.w,
+          }}>{c.label}</th>
+        ))}
+      </tr>
+    </thead>
+  );
+}
+
+// ─── VIEWS ────────────────────────────────────────────────────────────────────
+
+function OverviewView(){
+  const stats=[
+    {n:Object.keys(LIGHT).length, label:'Semantic Color Tokens', sub:'Light + dark mode'},
+    {n:TYPO.length,                label:'Typography Styles',    sub:'5 scale categories'},
+    {n:SPACING.length,             label:'Spacing Steps',        sub:'4px base grid'},
+    {n:RADII.length,               label:'Radius Steps',         sub:'sm → full pill'},
+  ];
+  return (
+    <div>
+      <div style={{marginBottom:32}}>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:12}}>
+          <div style={{width:36,height:36,background:'#002C98',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center'}}>
+            <span style={{color:'#fff',fontSize:14,fontWeight:800}}>DS</span>
+          </div>
+          <div>
+            <h1 style={{fontSize:22,fontWeight:800,color:'#191C1D',lineHeight:'28px'}}>Design System Portal</h1>
+            <p style={{fontSize:13,color:'#9AA3AF'}}>Source: Mode 1.tokens.json · 3 files</p>
+          </div>
+        </div>
+        <p style={{fontSize:15,color:'#64748B',lineHeight:'24px',maxWidth:640}}>
+          Token reference, visual explorer, and live component gallery. All values derived from the uploaded Figma variable export.
+        </p>
+      </div>
+
+      {/* Stats */}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(180px,1fr))',gap:14,marginBottom:40}}>
+        {stats.map(s=>(
+          <div key={s.label} style={{background:'#fff',border:'1px solid #E1E3E4',borderRadius:12,padding:'20px 22px',boxShadow:'0 1px 2px rgba(0,0,0,0.04)'}}>
+            <div style={{fontSize:36,fontWeight:800,lineHeight:'44px',color:'#002C98'}}>{s.n}</div>
+            <div style={{fontSize:13,fontWeight:700,color:'#191C1D',marginTop:4}}>{s.label}</div>
+            <div style={{fontSize:12,color:'#9AA3AF',marginTop:2}}>{s.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Color palette strip */}
+      <div style={{marginBottom:40}}>
+        <h2 style={{fontSize:14,fontWeight:700,color:'#191C1D',marginBottom:12}}>Primitive Palette</h2>
+        <div style={{display:'flex',gap:1,height:52,borderRadius:12,overflow:'hidden',border:'1px solid #E1E3E4'}}>
+          {[...Object.values(P.blue),...Object.values(P.amber),...Object.values(P.red),...Object.values(P.neutral)].map((hex,i)=>(
+            <div key={i} title={hex} style={{flex:1,background:hex}}/>
+          ))}
+        </div>
+        <div style={{display:'flex',gap:16,marginTop:8}}>
+          {['Blue (10)','Amber (6)','Red (8)','Neutral (10)'].map(l=>(
+            <span key={l} style={{fontSize:11,color:'#9AA3AF'}}>{l}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Type scale preview */}
+      <div style={{background:'#fff',border:'1px solid #E1E3E4',borderRadius:12,padding:24,marginBottom:24}}>
+        <h2 style={{fontSize:14,fontWeight:700,color:'#191C1D',marginBottom:20}}>Typography Scale</h2>
+        {[
+          {label:'Display',  size:40,weight:800,lh:48},
+          {label:'Heading 1',size:24,weight:800,lh:32},
+          {label:'Heading 4',size:24,weight:700,lh:32},
+          {label:'Body Default',size:18,weight:400,lh:28},
+          {label:'Label Small', size:16,weight:700,lh:24},
+        ].map(t=>(
+          <div key={t.label} style={{
+            fontSize:Math.min(t.size,36),fontWeight:t.weight,
+            lineHeight:`${t.lh}px`,color:'#191C1D',
+            borderBottom:'1px solid #F0F1F2',paddingBottom:8,marginBottom:8,
+            display:'flex',alignItems:'baseline',gap:12,
+          }}>
+            <span style={{flex:1,overflow:'hidden',whiteSpace:'nowrap',textOverflow:'ellipsis'}}>
+              {t.label}
+            </span>
+            <span style={{fontSize:11,fontFamily:'SF Mono,monospace',color:'#9AA3AF',flexShrink:0}}>
+              {t.size}px / {t.weight}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Component strip */}
+      <div style={{background:'#fff',border:'1px solid #E1E3E4',borderRadius:12,padding:24}}>
+        <h2 style={{fontSize:14,fontWeight:700,color:'#191C1D',marginBottom:16}}>Component Snapshot</h2>
+        <div style={{display:'flex',flexWrap:'wrap',gap:10,alignItems:'center'}}>
+          {[
+            {label:'Primary',    bg:'#002C98',color:'#fff',border:'none'},
+            {label:'Secondary',  bg:'#FFBF00',color:'#6D5000',border:'none'},
+            {label:'Emergency',  bg:'#A40021',color:'#fff',border:'none'},
+            {label:'Outlined',   bg:'transparent',color:'#002C98',border:'1.5px solid #002C98'},
+            {label:'Disabled',   bg:'#F3F4F5',color:'#9AA3AF',border:'none'},
+          ].map(b=>(
+            <button key={b.label} style={{
+              padding:'8px 16px',background:b.bg,color:b.color,
+              border:b.border,borderRadius:8,fontSize:14,fontWeight:700,
+              lineHeight:'20px',
+            }}>{b.label}</button>
+          ))}
+          <input readOnly value="Input field" style={{
+            padding:'8px 12px',border:'1px solid #E1E3E4',borderRadius:8,
+            fontSize:14,color:'#191C1D',outline:'none',width:140,
+          }}/>
+          <span style={{background:'#DDE1FF',color:'#002C98',padding:'3px 10px',borderRadius:9999,fontSize:12,fontWeight:700}}>Badge</span>
+          <span style={{background:'#D4EDDA',color:'#1B6B3A',padding:'3px 10px',borderRadius:9999,fontSize:12,fontWeight:700}}>Success</span>
+          <span style={{background:'#FFDAD6',color:'#410007',padding:'3px 10px',borderRadius:9999,fontSize:12,fontWeight:700}}>Error</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Color: Primitives ──────────────────────────────────────────────────────────
+function PrimitivesView(){
+  const palettes=[
+    {name:'Blue',   tokens:P.blue},
+    {name:'Amber',  tokens:P.amber},
+    {name:'Red',    tokens:P.red},
+    {name:'Neutral',tokens:P.neutral},
+  ];
+  return (
+    <div>
+      <SectionHeader title="Color Primitives" subtitle="Raw palette values. Reference these via semantic tokens in production — never hardcode primitives directly." />
+      {palettes.map(({name,tokens})=>(
+        <div key={name} style={{marginBottom:36}}>
+          <h3 style={{fontSize:11,fontWeight:700,color:'#64748B',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:14}}>{name}</h3>
+          <div style={{display:'flex',flexWrap:'wrap',gap:12}}>
+            {Object.entries(tokens).map(([shade,hex])=>(
+              <div key={shade} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:8}}>
+                <div style={{
+                  width:72,height:72,background:hex,borderRadius:10,
+                  border:'1px solid rgba(0,0,0,0.07)',
+                  boxShadow:'0 2px 6px rgba(0,0,0,0.06)',
+                }}/>
+                <div style={{textAlign:'center'}}>
+                  <div style={{fontSize:12,fontWeight:700,color:'#191C1D'}}>{shade}</div>
+                  <div style={{fontFamily:'SF Mono,monospace',fontSize:10,color:'#64748B',marginTop:1}}>{hex}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Color Token Table ──────────────────────────────────────────────────────────
+function ColorTokenTable({filter}){
+  const entries=Object.entries(LIGHT).filter(([k])=>filter(k));
+  if(!entries.length) return <p style={{color:'#9AA3AF',fontSize:14}}>No tokens in this category.</p>;
+  return (
+    <div style={{overflowX:'auto',borderRadius:10,border:'1px solid #E1E3E4',overflow:'hidden'}}>
+      <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
+        <TableHead cols={[
+          {label:'Token & Info',w:'44%'},
+          {label:'Light Mode', w:'28%'},
+          {label:'Dark Mode',  w:'28%'},
+        ]}/>
+        <tbody>
+          {entries.map(([k,v],i)=>{
+            const dark=DARK[k]||{hex:v.hex,alias:'—'};
+            const isEven=i%2===0;
+            return (
+              <tr key={k} style={{background:isEven?'#FAFBFC':'#FFFFFF'}}>
+                {/* Token & Info */}
+                <td style={{padding:'12px 16px',borderBottom:'1px solid #F0F1F2',verticalAlign:'middle'}}>
+                  <div style={{display:'flex',alignItems:'center',gap:12}}>
+                    <Swatch hex={v.hex} alpha={v.alpha} size={36}/>
+                    <div>
+                      <div style={{fontFamily:'SF Mono,monospace',fontSize:11,color:'#002C98',fontWeight:600,marginBottom:3,wordBreak:'break-all'}}>
+                        {k}
+                      </div>
+                      <div style={{fontSize:11,color:'#9AA3AF',lineHeight:'16px'}}>{v.desc}</div>
+                    </div>
+                  </div>
+                </td>
+                {/* Light */}
+                <td style={{padding:'12px 16px',borderBottom:'1px solid #F0F1F2',verticalAlign:'middle'}}>
+                  <div style={{fontFamily:'SF Mono,monospace',fontSize:12,fontWeight:600,color:'#191C1D',marginBottom:5}}>
+                    {v.alpha<1?`${v.hex} · ${Math.round(v.alpha*100)}%`:v.hex}
+                  </div>
+                  {v.alias!=='—'&&<Pill text={v.alias}/>}
+                </td>
+                {/* Dark */}
+                <td style={{padding:'12px 16px',borderBottom:'1px solid #F0F1F2',verticalAlign:'middle'}}>
+                  <div style={{display:'flex',alignItems:'center',gap:8}}>
+                    <Swatch hex={dark.hex} size={24}/>
+                    <div>
+                      <div style={{fontFamily:'SF Mono,monospace',fontSize:12,fontWeight:600,color:'#191C1D',marginBottom:4}}>{dark.hex}</div>
+                      {dark.alias&&dark.alias!=='—'&&<Pill text={dark.alias}/>}
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ── Typography Table ───────────────────────────────────────────────────────────
+function TypographyTable({filter}){
+  const items=TYPO.filter(filter);
+  return (
+    <div style={{overflowX:'auto',borderRadius:10,border:'1px solid #E1E3E4',overflow:'hidden'}}>
+      <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
+        <TableHead cols={[
+          {label:'Token',   w:'30%'},
+          {label:'Preview', w:'40%'},
+          {label:'Values',  w:'30%'},
+        ]}/>
+        <tbody>
+          {items.map((t,i)=>(
+            <tr key={t.path} style={{background:i%2===0?'#FAFBFC':'#FFFFFF'}}>
+              <td style={{padding:'14px 16px',borderBottom:'1px solid #F0F1F2',verticalAlign:'middle'}}>
+                <div style={{fontFamily:'SF Mono,monospace',fontSize:11,color:'#002C98',fontWeight:600,marginBottom:4}}>{t.path}</div>
+                <div style={{fontSize:11,color:'#9AA3AF',lineHeight:'16px'}}>{t.desc}</div>
+              </td>
+              <td style={{padding:'14px 16px',borderBottom:'1px solid #F0F1F2',verticalAlign:'middle',overflow:'hidden'}}>
+                <div style={{
+                  fontSize:Math.min(t.size,28),
+                  fontWeight:t.weight,
+                  lineHeight:`${Math.min(t.lh,36)}px`,
+                  color:'#191C1D',
+                  whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',
+                }}>
+                  The quick brown fox
+                </div>
+              </td>
+              <td style={{padding:'14px 16px',borderBottom:'1px solid #F0F1F2',verticalAlign:'middle'}}>
+                <div style={{display:'flex',flexDirection:'column',gap:5}}>
+                  {[['size',`${t.size}px`],['weight',`${t.weight}`],['line-h',`${t.lh}px`]].map(([l,v])=>(
+                    <div key={l} style={{display:'flex',alignItems:'center',gap:8}}>
+                      <span style={{fontSize:10,color:'#9AA3AF',width:42,flexShrink:0}}>{l}</span>
+                      <Pill text={v}/>
+                    </div>
+                  ))}
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ── Spacing View ───────────────────────────────────────────────────────────────
+function SpacingView(){
+  return (
+    <div>
+      <SectionHeader title="Spacing Scale" subtitle="4px base grid. All spacing tokens are multiples of 4. Use for padding, margin, and gap values." />
+      <div style={{borderRadius:10,border:'1px solid #E1E3E4',overflow:'hidden'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
+          <TableHead cols={[
+            {label:'Token',  w:'22%'},
+            {label:'px',     w:'10%'},
+            {label:'rem',    w:'12%'},
+            {label:'Visual', w:'22%'},
+            {label:'Usage',  w:'34%'},
+          ]}/>
+          <tbody>
+            {SPACING.map((s,i)=>(
+              <tr key={s.path} style={{background:i%2===0?'#FAFBFC':'#FFFFFF'}}>
+                <td style={{padding:'12px 16px',borderBottom:'1px solid #F0F1F2'}}>
+                  <span style={{fontFamily:'SF Mono,monospace',fontSize:11,color:'#002C98',fontWeight:600}}>{s.path}</span>
+                </td>
+                <td style={{padding:'12px 16px',borderBottom:'1px solid #F0F1F2'}}><Pill text={`${s.px}px`}/></td>
+                <td style={{padding:'12px 16px',borderBottom:'1px solid #F0F1F2'}}><Pill text={`${(s.px/16).toFixed(3)}rem`}/></td>
+                <td style={{padding:'12px 16px',borderBottom:'1px solid #F0F1F2'}}>
+                  <div style={{height:8,width:Math.min(s.px*2,200),background:'#4F6EF7',borderRadius:2}}/>
+                </td>
+                <td style={{padding:'12px 16px',borderBottom:'1px solid #F0F1F2',fontSize:12,color:'#64748B'}}>{s.desc}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function RadiusView(){
+  return (
+    <div style={{marginTop:40}}>
+      <SectionHeader title="Border Radius" subtitle="Corner radius tokens for consistent rounding across all UI elements." />
+      <div style={{display:'flex',flexWrap:'wrap',gap:24}}>
+        {RADII.map(r=>(
+          <div key={r.path} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10}}>
+            <div style={{
+              width:80,height:80,background:'#DBEAFE',
+              border:'2px solid #4F6EF7',borderRadius:r.px,
+            }}/>
+            <div style={{textAlign:'center'}}>
+              <div style={{fontFamily:'SF Mono,monospace',fontSize:11,color:'#002C98',fontWeight:600}}>
+                {r.path.split('.').slice(1).join('.')}
+              </div>
+              <div style={{fontSize:11,color:'#64748B',marginTop:2}}>
+                {r.px===9999?'9999px':`${r.px}px`}
+              </div>
+              <div style={{fontSize:10,color:'#9AA3AF',marginTop:1,maxWidth:90,textAlign:'center'}}>
+                {r.desc}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── COMPONENT GALLERY ────────────────────────────────────────────────────────
+
+function TokenAnnotation({items}){
+  return (
+    <div style={{background:'#F8F9FA',border:'1px solid #E1E3E4',borderRadius:8,padding:'14px 16px',marginTop:24}}>
+      <div style={{fontSize:10,fontWeight:700,color:'#9AA3AF',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:10}}>Token Usage</div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))',gap:6}}>
+        {items.map(([prop,val])=>(
+          <div key={prop} style={{display:'flex',gap:8,fontSize:12}}>
+            <span style={{color:'#9AA3AF',width:100,flexShrink:0}}>{prop}</span>
+            <span style={{fontFamily:'SF Mono,monospace',color:'#002C98',fontSize:11}}>{val}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ButtonsGallery(){
+  return (
+    <div>
+      <SectionHeader title="Buttons" subtitle="Button components consuming spacing, typography, color, and radius tokens directly." />
+
+      <div style={{marginBottom:32}}>
+        <h3 style={{fontSize:11,fontWeight:700,color:'#9AA3AF',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:14}}>Primary (Blue)</h3>
+        <div style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'center',background:'#fff',padding:20,borderRadius:10,border:'1px solid #E1E3E4'}}>
+          <button style={{padding:'12px 24px',background:'#002C98',color:'#fff',border:'none',borderRadius:8,fontSize:18,fontWeight:700,lineHeight:'28px'}}>Large CTA</button>
+          <button style={{padding:'8px 16px',background:'#002C98',color:'#fff',border:'none',borderRadius:8,fontSize:16,fontWeight:700,lineHeight:'24px'}}>Default</button>
+          <button style={{padding:'6px 12px',background:'#002C98',color:'#fff',border:'none',borderRadius:6,fontSize:14,fontWeight:700,lineHeight:'20px'}}>Small</button>
+          <button style={{padding:'8px 16px',background:'#B2BFFF',color:'#fff',border:'none',borderRadius:8,fontSize:16,fontWeight:700,lineHeight:'24px',cursor:'not-allowed'}} disabled>Disabled</button>
+          <button style={{padding:'8px 16px',background:'transparent',color:'#002C98',border:'1.5px solid #002C98',borderRadius:8,fontSize:16,fontWeight:700,lineHeight:'24px'}}>Outlined</button>
+          <button style={{padding:'8px 16px',background:'#DBEAFE',color:'#002C98',border:'none',borderRadius:8,fontSize:16,fontWeight:700,lineHeight:'24px'}}>Subtle</button>
+        </div>
+      </div>
+
+      <div style={{marginBottom:32}}>
+        <h3 style={{fontSize:11,fontWeight:700,color:'#9AA3AF',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:14}}>Secondary (Amber)</h3>
+        <div style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'center',background:'#fff',padding:20,borderRadius:10,border:'1px solid #E1E3E4'}}>
+          <button style={{padding:'8px 16px',background:'#FFBF00',color:'#6D5000',border:'none',borderRadius:8,fontSize:16,fontWeight:700,lineHeight:'24px'}}>Secondary</button>
+          <button style={{padding:'8px 16px',background:'#C89300',color:'#3D2E00',border:'none',borderRadius:8,fontSize:16,fontWeight:700,lineHeight:'24px'}}>Hover</button>
+          <button style={{padding:'8px 16px',background:'#F3F4F5',color:'#9AA3AF',border:'none',borderRadius:8,fontSize:16,fontWeight:700,lineHeight:'24px',cursor:'not-allowed'}} disabled>Disabled</button>
+        </div>
+      </div>
+
+      <div style={{marginBottom:24}}>
+        <h3 style={{fontSize:11,fontWeight:700,color:'#9AA3AF',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:14}}>Emergency (Red)</h3>
+        <div style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'center',background:'#fff',padding:20,borderRadius:10,border:'1px solid #E1E3E4'}}>
+          <button style={{padding:'8px 16px',background:'#A40021',color:'#fff',border:'none',borderRadius:8,fontSize:16,fontWeight:700,lineHeight:'24px'}}>Emergency</button>
+          <button style={{padding:'8px 16px',background:'#FFDAD6',color:'#410007',border:'1.5px solid #790016',borderRadius:8,fontSize:16,fontWeight:700,lineHeight:'24px'}}>Subtle</button>
+          <button style={{padding:'8px 16px',background:'transparent',color:'#A40021',border:'1.5px solid #A40021',borderRadius:8,fontSize:16,fontWeight:700,lineHeight:'24px'}}>Outlined</button>
+        </div>
+      </div>
+
+      <TokenAnnotation items={[
+        ['padding-y',    'spacing.2 (8px)'],
+        ['padding-x',    'spacing.4 (16px)'],
+        ['background',   'color.primary.fill.default'],
+        ['color',        'color.primary.on'],
+        ['border-radius','radius.md (8px)'],
+        ['font-size',    'text.label.small.size (16px)'],
+        ['font-weight',  'text.label.small.weight (700)'],
+        ['line-height',  'text.label.small.line-height (24px)'],
+      ]}/>
+    </div>
+  );
+}
+
+function InputsGallery(){
+  return (
+    <div>
+      <SectionHeader title="Input Fields" subtitle="Form inputs mapped to input.*, border.*, and content.* token categories." />
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:24,background:'#fff',padding:24,borderRadius:10,border:'1px solid #E1E3E4'}}>
+
+        <div>
+          <label style={{display:'block',fontSize:16,fontWeight:700,lineHeight:'24px',color:'#191C1D',marginBottom:6}}>Default</label>
+          <input type="text" placeholder="Enter value…" style={{width:'100%',padding:'8px 12px',background:'#FFFFFF',border:'1px solid #E1E3E4',borderRadius:8,fontSize:16,color:'#191C1D',outline:'none'}}/>
+          <p style={{fontSize:12,color:'#64748B',marginTop:4}}>Helper text for additional context.</p>
+        </div>
+
+        <div>
+          <label style={{display:'block',fontSize:16,fontWeight:700,lineHeight:'24px',color:'#191C1D',marginBottom:6}}>Focus</label>
+          <input type="text" defaultValue="Focused input" style={{width:'100%',padding:'8px 12px',background:'#FFFFFF',border:'2px solid #002C98',borderRadius:8,fontSize:16,color:'#191C1D',outline:'none',boxShadow:'0 0 0 3px rgba(0,44,152,0.12)'}}/>
+        </div>
+
+        <div>
+          <label style={{display:'block',fontSize:16,fontWeight:700,lineHeight:'24px',color:'#191C1D',marginBottom:6}}>Error</label>
+          <input type="text" defaultValue="Invalid value" style={{width:'100%',padding:'8px 12px',background:'#FFFFFF',border:'2px solid #A40021',borderRadius:8,fontSize:16,color:'#191C1D',outline:'none'}}/>
+          <p style={{fontSize:12,color:'#A40021',marginTop:4}}>This field is required.</p>
+        </div>
+
+        <div>
+          <label style={{display:'block',fontSize:16,fontWeight:700,lineHeight:'24px',color:'#9AA3AF',marginBottom:6}}>Disabled</label>
+          <input type="text" disabled placeholder="Not available" style={{width:'100%',padding:'8px 12px',background:'#F3F4F5',border:'1px solid #E1E3E4',borderRadius:8,fontSize:16,color:'#9AA3AF',outline:'none',cursor:'not-allowed'}}/>
+        </div>
+      </div>
+
+      <TokenAnnotation items={[
+        ['padding',          'spacing.2 spacing.3 (8px 12px)'],
+        ['background',       'color.input.bg.default'],
+        ['border (default)', 'color.input.border.default'],
+        ['border (focus)',   'color.input.border.focus'],
+        ['border (error)',   'color.input.border.error'],
+        ['color',            'color.input.text.default'],
+        ['placeholder',      'color.input.text.placeholder'],
+        ['border-radius',    'radius.md (8px)'],
+        ['font-size',        'text.body.small.size (16px)'],
+        ['font-weight',      'text.body.small.weight (400)'],
+      ]}/>
+    </div>
+  );
+}
+
+function CardsGallery(){
+  return (
+    <div>
+      <SectionHeader title="Cards" subtitle="Card variants built on surface.card.* tokens with spacing and typography tokens internally." />
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:18}}>
+
+        {/* Default */}
+        <div style={{background:'#FFFFFF',border:'1px solid #E1E3E4',borderRadius:12,padding:24,boxShadow:'0 1px 4px rgba(0,0,0,0.06)'}}>
+          <div style={{fontSize:10,fontWeight:700,color:'#9AA3AF',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:8}}>card.default</div>
+          <h3 style={{fontSize:18,fontWeight:700,lineHeight:'28px',color:'#191C1D',marginBottom:8}}>Analytics Overview</h3>
+          <p style={{fontSize:14,color:'#64748B',lineHeight:'20px',marginBottom:16}}>Monthly performance with real-time data and comparative analysis.</p>
+          <div style={{display:'flex',gap:8}}>
+            <button style={{padding:'6px 12px',background:'#002C98',color:'#fff',border:'none',borderRadius:6,fontSize:13,fontWeight:700}}>View Details</button>
+            <button style={{padding:'6px 12px',background:'transparent',color:'#64748B',border:'1px solid #E1E3E4',borderRadius:6,fontSize:13,fontWeight:700}}>Dismiss</button>
+          </div>
+        </div>
+
+        {/* Active Primary */}
+        <div style={{background:'#FFFFFF',border:'2px solid #FFBF00',borderRadius:12,padding:24,position:'relative',overflow:'hidden'}}>
+          <div style={{position:'absolute',top:0,left:0,right:0,height:3,background:'#FFBF00'}}/>
+          <div style={{fontSize:10,fontWeight:700,color:'#795900',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:8}}>card.active.primary</div>
+          <h3 style={{fontSize:18,fontWeight:700,lineHeight:'28px',color:'#191C1D',marginBottom:8}}>Active Session</h3>
+          <p style={{fontSize:14,color:'#64748B',lineHeight:'20px'}}>Processing transactions. 3 items in queue.</p>
+          <div style={{marginTop:16,display:'flex',alignItems:'center',gap:6}}>
+            <div style={{width:8,height:8,borderRadius:9999,background:'#FFBF00'}}/>
+            <span style={{fontSize:12,fontWeight:700,color:'#795900'}}>Live</span>
+          </div>
+        </div>
+
+        {/* Active Secondary */}
+        <div style={{background:'#FFFFFF',border:'2px solid #4F6EF7',borderRadius:12,padding:24,position:'relative',overflow:'hidden'}}>
+          <div style={{position:'absolute',top:0,left:0,right:0,height:3,background:'#002C98'}}/>
+          <div style={{fontSize:10,fontWeight:700,color:'#1A43BF',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:8}}>card.active.secondary</div>
+          <h3 style={{fontSize:18,fontWeight:700,lineHeight:'28px',color:'#191C1D',marginBottom:8}}>Selected Item</h3>
+          <p style={{fontSize:14,color:'#64748B',lineHeight:'20px'}}>This item is currently selected for bulk actions.</p>
+        </div>
+
+        {/* Emergency */}
+        <div style={{background:'#A40021',border:'2px solid #790016',borderRadius:12,padding:24}}>
+          <div style={{fontSize:10,fontWeight:700,color:'rgba(255,255,255,0.6)',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:8}}>card.emergency</div>
+          <h3 style={{fontSize:18,fontWeight:700,lineHeight:'28px',color:'#FFFFFF',marginBottom:8}}>Critical Alert</h3>
+          <p style={{fontSize:14,color:'rgba(255,255,255,0.8)',lineHeight:'20px',marginBottom:16}}>System requires immediate attention. 2 unresolved issues.</p>
+          <button style={{padding:'6px 12px',background:'rgba(255,255,255,0.15)',color:'#FFFFFF',border:'1px solid rgba(255,255,255,0.3)',borderRadius:6,fontSize:13,fontWeight:700}}>Resolve Now</button>
+        </div>
+
+        {/* Subtle */}
+        <div style={{background:'#F3F4F5',border:'1px solid #E1E3E4',borderRadius:12,padding:24}}>
+          <div style={{fontSize:10,fontWeight:700,color:'#9AA3AF',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:8}}>card.subtle</div>
+          <h3 style={{fontSize:18,fontWeight:700,lineHeight:'28px',color:'#191C1D',marginBottom:8}}>Reference Data</h3>
+          <p style={{fontSize:14,color:'#64748B',lineHeight:'20px'}}>Read-only historical record. No actions available.</p>
+        </div>
+
+        {/* Inactive */}
+        <div style={{background:'#E1E3E4',border:'1px solid #C4C7CC',borderRadius:12,padding:24,opacity:0.85}}>
+          <div style={{fontSize:10,fontWeight:700,color:'#9AA3AF',textTransform:'uppercase',letterSpacing:'0.07em',marginBottom:8}}>card.inactive</div>
+          <h3 style={{fontSize:18,fontWeight:700,lineHeight:'28px',color:'#9AA3AF',marginBottom:8}}>Archived Record</h3>
+          <p style={{fontSize:14,color:'#9AA3AF',lineHeight:'20px'}}>This item has been archived and is no longer active.</p>
+        </div>
+      </div>
+
+      <TokenAnnotation items={[
+        ['padding',       'spacing.6 (24px)'],
+        ['border-radius', 'radius.lg (12px)'],
+        ['background',    'color.surface.card.default'],
+        ['border',        'color.border.default'],
+        ['heading color', 'color.content.primary'],
+        ['body color',    'color.content.tertiary'],
+        ['heading size',  'text.label.default.size (18px)'],
+        ['body size',     'text.body.small.size (14px)'],
+      ]}/>
+    </div>
+  );
+}
+
+function ToastsGallery(){
+  const toasts=[
+    {
+      type:'Success',token:'state.success',
+      bg:'#D4EDDA',border:'#1B6B3A',textColor:'#1B6B3A',
+      icon:'✓',title:'Transaction Complete',
+      body:'Payment of $240.00 processed successfully.',
+    },
+    {
+      type:'Error',token:'emergency.fill.subtle',
+      bg:'#FFDAD6',border:'#A40021',textColor:'#410007',
+      icon:'✕',title:'Connection Failed',
+      body:'Unable to reach payment gateway. Please retry.',
+    },
+    {
+      type:'Info',token:'primary.fill.subtle',
+      bg:'#DBEAFE',border:'#002C98',textColor:'#002C98',
+      icon:'ℹ',title:'System Maintenance',
+      body:'Scheduled downtime: Saturday 2:00–4:00 AM UTC.',
+    },
+    {
+      type:'Warning',token:'secondary.fill.default',
+      bg:'#FFF9E6',border:'#C89300',textColor:'#6D5000',
+      icon:'⚠',title:'Low Balance Warning',
+      body:'Account balance below threshold. Top up required.',
+    },
+  ];
+  return (
+    <div>
+      <SectionHeader title="Toasts" subtitle="System feedback notifications using state.*, emergency.*, primary.*, and secondary.* color tokens." />
+      <div style={{display:'flex',flexDirection:'column',gap:10,maxWidth:520}}>
+        {toasts.map(t=>(
+          <div key={t.type} style={{
+            display:'flex',alignItems:'flex-start',gap:12,
+            padding:'12px 16px',
+            background:t.bg,
+            border:`1px solid ${t.border}`,
+            borderLeft:`4px solid ${t.border}`,
+            borderRadius:8,
+          }}>
+            <span style={{fontSize:18,lineHeight:'24px',flexShrink:0}}>{t.icon}</span>
+            <div style={{flex:1}}>
+              <div style={{fontSize:14,fontWeight:700,color:t.textColor,lineHeight:'20px'}}>{t.title}</div>
+              <div style={{fontSize:13,color:t.textColor,opacity:0.8,lineHeight:'18px',marginTop:2}}>{t.body}</div>
+            </div>
+            <button style={{fontSize:14,color:t.textColor,opacity:0.5,background:'none',border:'none',padding:'0 4px',flexShrink:0}}>✕</button>
+          </div>
+        ))}
+      </div>
+      <div style={{marginTop:24,display:'flex',flexWrap:'wrap',gap:8}}>
+        {toasts.map(t=>(
+          <div key={t.type} style={{display:'flex',alignItems:'center',gap:8,background:'#fff',border:'1px solid #E1E3E4',borderRadius:8,padding:'8px 12px'}}>
+            <div style={{width:10,height:10,background:t.border,borderRadius:9999}}/>
+            <span style={{fontSize:12,color:'#191C1D',fontWeight:700}}>{t.type}</span>
+            <span style={{fontFamily:'SF Mono,monospace',fontSize:10,color:'#9AA3AF'}}>→ {t.token}</span>
+          </div>
+        ))}
+      </div>
+      <TokenAnnotation items={[
+        ['padding',         'spacing.3 spacing.4 (12px 16px)'],
+        ['border-left',     '4px solid — semantic border token'],
+        ['border-radius',   'radius.md (8px)'],
+        ['title font-size', 'text.body.small.size (14px)'],
+        ['title weight',    'text.label.small.weight (700)'],
+        ['body font-size',  '13px (between body.small and body.default)'],
+        ['bg (success)',    'color.state.success.subtle'],
+        ['bg (error)',      'color.emergency.fill.subtle'],
+        ['bg (info)',       'color.primary.fill.subtle'],
+      ]}/>
+    </div>
+  );
+}
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
+function App(){
+  const [active, setActive]       = React.useState('overview');
+  const [open, setOpen]           = React.useState({color:true,typography:true,dimension:true,components:true});
+  const [search, setSearch]       = React.useState('');
+
+  const toggle = id => setOpen(o=>({...o,[id]:!o[id]}));
+
+  const VIEWS = {
+    'overview':          ()=><OverviewView/>,
+    'color-primitives':  ()=><PrimitivesView/>,
+    'color-background':  ()=><><SectionHeader title="Background Tokens" subtitle="Page-level background colors for main surfaces, elevated layers, and overlay scrim."/><ColorTokenTable filter={k=>k.startsWith('color.background')}/></>,
+    'color-surface':     ()=><><SectionHeader title="Surface / Card Tokens" subtitle="Card and status badge surface tokens for containers and indicators."/><ColorTokenTable filter={k=>k.startsWith('color.surface')}/></>,
+    'color-brand':       ()=><><SectionHeader title="Brand & Action Tokens" subtitle="Primary (blue), secondary (amber), and emergency (red) interactive color tokens."/><ColorTokenTable filter={k=>k.startsWith('color.primary')||k.startsWith('color.secondary')||k.startsWith('color.emergency')}/></>,
+    'color-content':     ()=><><SectionHeader title="Content Tokens" subtitle="Text color tokens covering all content hierarchy levels."/><ColorTokenTable filter={k=>k.startsWith('color.content')}/></>,
+    'color-border':      ()=><><SectionHeader title="Border & Input Tokens" subtitle="Border colors and input field color tokens."/><ColorTokenTable filter={k=>k.startsWith('color.border')||k.startsWith('color.input')}/></>,
+    'color-nav':         ()=><><SectionHeader title="Navigation & Toggle Tokens" subtitle="Colors for navigation bars, tabs, and toggle controls."/><ColorTokenTable filter={k=>k.startsWith('color.nav')||k.startsWith('color.toggle')}/></>,
+    'color-states':      ()=><><SectionHeader title="State Tokens" subtitle="Feedback state colors for success, warning, error, and info contexts."/><ColorTokenTable filter={k=>k.startsWith('color.state')}/></>,
+    'type-display':      ()=><><SectionHeader title="Display & Heading" subtitle="Large-scale type tokens for page titles and section headings."/><TypographyTable filter={t=>t.path.startsWith('text.display')||t.path.startsWith('text.heading')}/></>,
+    'type-body':         ()=><><SectionHeader title="Body & Label" subtitle="Content and UI label tokens for prose and form elements."/><TypographyTable filter={t=>t.path.startsWith('text.body')||t.path.startsWith('text.label')}/></>,
+    'type-cta':          ()=><><SectionHeader title="CTA & Numeric" subtitle="Call-to-action and numeric display type tokens."/><TypographyTable filter={t=>t.path.startsWith('text.cta')||t.path.startsWith('text.numeric')}/></>,
+    'dim-spacing':       ()=><SpacingView/>,
+    'dim-radius':        ()=><><SpacingView/><RadiusView/></>,
+    'comp-buttons':      ()=><ButtonsGallery/>,
+    'comp-inputs':       ()=><InputsGallery/>,
+    'comp-cards':        ()=><CardsGallery/>,
+    'comp-toasts':       ()=><ToastsGallery/>,
+  };
+
+  const render = (VIEWS[active]||VIEWS['overview'])();
+
+  return (
+    <div style={{display:'flex',height:'100vh',background:'#F8F9FA',fontFamily:"-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif"}}>
+
+      {/* ── SIDEBAR ─────────────────────────────────────────── */}
+      <aside style={{
+        width:240,flexShrink:0,
+        background:'#FFFFFF',borderRight:'1px solid #E1E3E4',
+        display:'flex',flexDirection:'column',overflowY:'auto',
+      }}>
+        {/* Brand */}
+        <div style={{padding:'18px 18px 14px',borderBottom:'1px solid #F0F1F2'}}>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <div style={{width:32,height:32,background:'#002C98',borderRadius:7,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              <span style={{color:'#fff',fontSize:13,fontWeight:800}}>DS</span>
+            </div>
+            <div>
+              <div style={{fontSize:13,fontWeight:700,color:'#191C1D',lineHeight:'18px'}}>Design System</div>
+              <div style={{fontSize:10,color:'#9AA3AF',marginTop:1}}>v1.0 · Mode 1 tokens</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div style={{padding:'10px 14px',borderBottom:'1px solid #F0F1F2'}}>
+          <input
+            type="text" placeholder="Search tokens…"
+            value={search} onChange={e=>setSearch(e.target.value)}
+            style={{
+              width:'100%',padding:'6px 10px',
+              background:'#F8F9FA',border:'1px solid #E1E3E4',
+              borderRadius:6,fontSize:12,color:'#191C1D',outline:'none',
+            }}
+          />
+        </div>
+
+        {/* Nav */}
+        <nav style={{flex:1,padding:'6px 0'}}>
+          {NAV.map(item=>{
+            if(!item.children){
+              return (
+                <button key={item.id} onClick={()=>setActive(item.id)} style={{
+                  display:'flex',alignItems:'center',gap:8,
+                  width:'100%',padding:'7px 16px',
+                  background:active===item.id?'#DBEAFE':'transparent',
+                  border:'none',borderLeft:`2px solid ${active===item.id?'#002C98':'transparent'}`,
+                  cursor:'pointer',fontSize:13,
+                  fontWeight:active===item.id?600:500,
+                  color:active===item.id?'#1E3A8A':'#444654',
+                  textAlign:'left',
+                }}>
+                  <span style={{fontSize:14}}>{item.icon}</span>{item.label}
+                </button>
+              );
+            }
+            const visibleChildren = search
+              ? item.children.filter(c=>c.label.toLowerCase().includes(search.toLowerCase()))
+              : item.children;
+            if(search && !visibleChildren.length) return null;
+            return (
+              <div key={item.id}>
+                <button onClick={()=>toggle(item.id)} style={{
+                  display:'flex',alignItems:'center',justifyContent:'space-between',
+                  width:'100%',padding:'7px 16px 5px',
+                  background:'none',border:'none',cursor:'pointer',
+                  fontSize:10,fontWeight:700,color:'#9AA3AF',
+                  textTransform:'uppercase',letterSpacing:'0.07em',textAlign:'left',
+                }}>
+                  <span style={{display:'flex',alignItems:'center',gap:6}}>
+                    <span style={{fontSize:13}}>{item.icon}</span>{item.label}
+                  </span>
+                  <span style={{fontSize:8,transform:open[item.id]?'rotate(180deg)':'none',transition:'transform 0.15s',color:'#C4C7CC'}}>▼</span>
+                </button>
+                {open[item.id] && visibleChildren.map(c=>(
+                  <button key={c.id} onClick={()=>setActive(c.id)} style={{
+                    display:'block',width:'100%',
+                    padding:'6px 16px 6px 34px',
+                    background:active===c.id?'#DBEAFE':'transparent',
+                    border:'none',borderLeft:`2px solid ${active===c.id?'#002C98':'transparent'}`,
+                    cursor:'pointer',fontSize:13,
+                    fontWeight:active===c.id?600:400,
+                    color:active===c.id?'#1E3A8A':'#64748B',
+                    textAlign:'left',
+                  }}>{c.label}</button>
+                ))}
+              </div>
+            );
+          })}
+        </nav>
+
+        {/* Footer */}
+        <div style={{padding:'10px 16px',borderTop:'1px solid #F0F1F2'}}>
+          <div style={{fontSize:10,color:'#C4C7CC',lineHeight:'16px'}}>
+            {Object.keys(LIGHT).length} semantic · {TYPO.length} type · {SPACING.length+RADII.length} dimension tokens
+          </div>
+        </div>
+      </aside>
+
+      {/* ── MAIN ────────────────────────────────────────────── */}
+      <main style={{flex:1,overflowY:'auto',padding:'32px 36px'}}>
+        {render}
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
